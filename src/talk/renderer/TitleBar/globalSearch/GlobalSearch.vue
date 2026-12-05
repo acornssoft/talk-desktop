@@ -292,6 +292,8 @@ function onKeydown(event: KeyboardEvent) {
 function onFocusout(event: FocusEvent) {
 	if (!root.value?.contains(event.relatedTarget as Node | null)) {
 		isOpen.value = false
+		// 自分で外へ移ったなら、Esc で戻す先はもう要らない
+		returnFocusTo = null
 	}
 }
 
