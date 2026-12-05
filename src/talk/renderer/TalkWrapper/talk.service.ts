@@ -73,6 +73,27 @@ export async function openMessage(token: string, messageId: number, threadId?: n
 }
 
 /**
+ * acorns: 今開いている会話の token。会話を開いていない(トップ画面など)・Talk が未初期化なら null
+ */
+export function getCurrentConversationToken(): string | null {
+	if (!window.OCA.Talk?.instance) {
+		return null
+	}
+	const route = getTalkRouter().currentRoute.value
+	return route.name === 'conversation' ? String(route.params.token) : null
+}
+
+/**
+ * acorns: Talk のルートが変わるたびに呼ばれる関数を登録する
+ *
+ * @param callback - ルート変更後に呼ぶ関数
+ * @return 登録を外す関数
+ */
+export function onTalkRouteChange(callback: () => void): () => void {
+	return getTalkRouter().afterEach(() => callback())
+}
+
+/**
  * Ignore duplicated navigation error
  *
  * @param error - Error

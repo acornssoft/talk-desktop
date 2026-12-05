@@ -88,3 +88,58 @@ export function formatResultTime(timestamp: number, now: Date = new Date(), loca
 	}
 	return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(date)
 }
+
+/** 文字列を一致/不一致に分けた 1 片 */
+export type HighlightPart = { text: string, match: boolean }
+
+/**
+ * 本文を検索語の一致箇所で分ける。語は空白で区切り、大文字小文字を区別しない。
+ * 正規表現の特殊文字は文字そのものとして探し、重なる語は長い方を優先する
+ *
+ * @param text - 表示する本文
+ * @param term - 検索語(空白区切りで複数可)
+ */
+export function splitHighlight(text: string, term: string): HighlightPart[] {
+	if (text === '') {
+		return []
+	}
+	const words = [...new Set(term.split(/\s+/).filter((word) => word !== ''))]
+		.sort((a, b) => b.length - a.length)
+	if (words.length === 0) {
+		return [{ text, match: false }]
+	}
+
+	const pattern = new RegExp(words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'giu')
+	const parts: HighlightPart[] = []
+	let lastIndex = 0
+	for (const found of text.matchAll(pattern)) {
+		if (found[0] === '') {
+			continue
+		}
+		if (found.index > lastIndex) {
+			parts.push({ text: text.slice(lastIndex, found.index), match: false })
+		}
+		parts.push({ text: found[0], match: true })
+		lastIndex = found.index + found[0].length
+	}
+	if (lastIndex < text.length) {
+		parts.push({ text: text.slice(lastIndex), match: false })
+	}
+	return parts
+}
+
+/**
+ * タイトルバーの検索欄を開く Ctrl+F(mac は Cmd+F)か。変換中は対象にしない
+ *
+ * @param event - キーイベント
+ * @param isMac - mac か
+ */
+export function isFindShortcut(
+	event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey' | 'isComposing'>,
+	isMac: boolean,
+): boolean {
+	if (event.key.toLowerCase() !== 'f' || event.shiftKey || event.altKey || event.isComposing) {
+		return false
+	}
+	return isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey
+}
