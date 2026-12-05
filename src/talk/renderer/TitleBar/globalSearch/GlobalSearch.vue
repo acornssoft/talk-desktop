@@ -630,14 +630,31 @@ function onFocus() {
 }
 
 /* acorns: 段の見出しと、一致箇所の強調 */
+/* 段の境目: 2 段目の上に区切り線と余白を入れる */
 .global-search__section + .global-search__section {
-	margin-top: var(--default-grid-baseline, 4px);
+	margin-top: calc(var(--default-grid-baseline, 4px) * 2);
+	padding-top: var(--default-grid-baseline, 4px);
+	border-top: 1px solid var(--color-border-dark, var(--color-border));
 }
 
+/* 見出しは太字で、スクロールしても今どちらの段を見ているか分かるよう上に貼り付ける */
 .global-search__section-title {
-	padding: 6px 8px 2px;
-	color: var(--color-text-maxcontrast);
+	position: sticky;
+	/* パネルの padding の分だけ上げて、パネルの上端にぴったり付ける */
+	top: calc(-1 * var(--default-grid-baseline, 4px));
+	z-index: 1;
+	padding: 6px 8px;
+	/* 帯にして、結果の行と見分けやすくする(貼り付いたとき下が透けないよう不透明な色) */
+	background-color: var(--color-background-dark);
+	border-radius: var(--border-radius, 4px);
+	color: var(--color-main-text);
 	font-size: var(--font-size-small, 13px);
+	font-weight: bold;
+}
+
+/* ↑↓ で選んだ項目が貼り付いた見出しの下に隠れないようにする */
+.global-search__list > li {
+	scroll-margin-top: 36px;
 }
 
 .global-search__mark {
