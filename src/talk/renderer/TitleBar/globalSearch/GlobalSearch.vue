@@ -21,7 +21,7 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import IconClose from 'vue-material-design-icons/Close.vue'
 import IconMagnify from 'vue-material-design-icons/Magnify.vue'
 import { openMessage } from '../../TalkWrapper/talk.service.ts'
-import { searchAllMessages } from './globalSearch.service.ts'
+import { searchMessagesIn } from './globalSearch.service.ts'
 import { formatResultTime, toMessageSearchResult } from './globalSearch.utils.ts'
 
 const SEARCH_LIMIT = 20
@@ -84,7 +84,7 @@ async function fetchResults(isNew: boolean) {
 	hasError.value = false
 
 	try {
-		const data = await searchAllMessages({ term: searchTerm, limit: SEARCH_LIMIT, cursor: cursor.value }, controller.signal)
+		const data = await searchMessagesIn('talk-message', { term: searchTerm, limit: SEARCH_LIMIT, cursor: cursor.value }, controller.signal)
 		const items = data.entries
 			.map(toMessageSearchResult)
 			.filter((item): item is MessageSearchResult => item !== null)
