@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { formatResultTime, toMessageSearchResult } from './globalSearch.utils.ts'
+import { formatResultTime, isFindShortcut, splitHighlight, toMessageSearchResult } from './globalSearch.utils.ts'
 
 const baseEntry = {
 	title: '佐藤 貴宣 in タッチワン',
@@ -72,4 +72,58 @@ test('formats older dates with the year', () => {
 
 test('returns empty string for a missing timestamp', () => {
 	assert.equal(formatResultTime(0), '')
+})
+
+test('splitHighlight: 一致箇所を大文字小文字を区別せずにすべて分ける', () => {
+	assert.deepEqual(splitHighlight('Foo bar foo', 'foo'), [
+		{ text: 'Foo', match: true },
+		{ text: ' bar ', match: false },
+		{ text: 'foo', match: true },
+	])
+})
+
+test('splitHighlight: スペース区切りの語ごとに強調する', () => {
+	assert.deepEqual(splitHighlight('見積を送った件の見積書', '見積 送'), [
+		{ text: '見積', match: true },
+		{ text: 'を', match: false },
+		{ text: '送', match: true },
+		{ text: 'った件の', match: false },
+		{ text: '見積', match: true },
+		{ text: '書', match: false },
+	])
+})
+
+test('splitHighlight: 正規表現の特殊文字はそのまま探す', () => {
+	assert.deepEqual(splitHighlight('a.b(c)*', '(c)*'), [
+		{ text: 'a.b', match: false },
+		{ text: '(c)*', match: true },
+	])
+	assert.deepEqual(splitHighlight('a\\b', '\\'), [
+		{ text: 'a', match: false },
+		{ text: '\\', match: true },
+		{ text: 'b', match: false },
+	])
+})
+
+test('splitHighlight: 一致が無い・語が空なら全体を 1 片で返す', () => {
+	assert.deepEqual(splitHighlight('abc', 'xyz'), [{ text: 'abc', match: false }])
+	assert.deepEqual(splitHighlight('abc', '   '), [{ text: 'abc', match: false }])
+	assert.deepEqual(splitHighlight('', 'a'), [])
+})
+
+test('splitHighlight: 重なりは長い語を優先してまとめる', () => {
+	assert.deepEqual(splitHighlight('見積書', '見積 見積書'), [{ text: '見積書', match: true }])
+})
+
+test('isFindShortcut: Windows は Ctrl+F、mac は Cmd+F だけ', () => {
+	const base = { key: 'f', ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, isComposing: false }
+	assert.equal(isFindShortcut({ ...base, ctrlKey: true }, false), true)
+	assert.equal(isFindShortcut({ ...base, key: 'F', ctrlKey: true }, false), true)
+	assert.equal(isFindShortcut({ ...base, metaKey: true }, false), false)
+	assert.equal(isFindShortcut({ ...base, metaKey: true }, true), true)
+	assert.equal(isFindShortcut({ ...base, ctrlKey: true }, true), false)
+	assert.equal(isFindShortcut({ ...base, ctrlKey: true, shiftKey: true }, false), false)
+	assert.equal(isFindShortcut({ ...base, ctrlKey: true, altKey: true }, false), false)
+	assert.equal(isFindShortcut({ ...base, ctrlKey: true, isComposing: true }, false), false)
+	assert.equal(isFindShortcut({ ...base, key: 'g', ctrlKey: true }, false), false)
 })
