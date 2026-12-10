@@ -18,16 +18,36 @@ import DesktopSettingsSectionRelaunchNote from './components/DesktopSettingsSect
 import UiFormBoxAudioOutput from './components/UiFormBoxAudioOutput.vue'
 import UiFormBoxSelectNative from './components/UiFormBoxSelectNative.vue'
 import UiFormGroupZoom from './components/UiFormGroupZoom.vue'
+import { usePrefersContrastMore } from '../../../shared/usePrefersContrastMore.ts'
 import { useAppConfigStore } from './appConfig.store.ts'
 import { useAppConfigValue } from './useAppConfigValue.ts'
+import { useLaunchAtStartup } from './useLaunchAtStartup.ts'
+import { useTristateToggle } from './useTristateToggle.ts'
 
 const isLinux = window.systemInfo.isLinux
 
 const { isRelaunchRequired } = storeToRefs(useAppConfigStore())
 
-const launchAtStartup = useAppConfigValue('launchAtStartup')
+const launchAtStartup = useLaunchAtStartup()
 const launchAtStartupInBackground = useAppConfigValue('launchAtStartupInBackground')
+
+const skipUpdateCheck = useAppConfigValue('skipUpdateCheck')
+const releaseChannel = useAppConfigValue('releaseChannel')
+const releaseChannelOptions = [
+	// TRANSLATORS: Stable release update channel
+	{ label: t('talk_desktop', 'Stable'), value: 'stable' },
+	// TRANSLATORS: Beta release update channel
+	{ label: t('talk_desktop', 'Beta'), value: 'beta' },
+]
 const theme = useAppConfigValue('theme')
+const highContrastToggle = useTristateToggle(
+	useAppConfigValue('highContrast'),
+	usePrefersContrastMore(),
+	['default', 'enabled', 'disabled'],
+)
+
+const dyslexicFont = useAppConfigValue('dyslexicFont')
+
 const systemTitleBar = useAppConfigValue('systemTitleBar')
 const monochromeTrayIcon = useAppConfigValue('monochromeTrayIcon')
 const zoomFactor = useAppConfigValue('zoomFactor')
@@ -54,6 +74,11 @@ const secondarySpeakerDevice = useAppConfigValue('secondarySpeakerDevice')
 			<NcFormBoxSwitch v-if="launchAtStartup" v-model="launchAtStartupInBackground" :label="t('talk_desktop', 'Launch in background')" />
 		</NcFormBox>
 
+		<NcFormBox v-if="!skipUpdateCheck">
+			<!-- TRANSLATORS: A distribution channel where an app will be updated from -->
+			<UiFormBoxSelectNative v-model="releaseChannel" :label="t('talk_desktop', 'Update channel')" :options="releaseChannelOptions" />
+		</NcFormBox>
+
 		<NcRadioGroup v-model="theme" :label="t('talk_desktop', 'Theme')">
 			<NcRadioGroupButton :label="t('talk_desktop', 'System default')" value="default">
 				<template #icon>
@@ -72,10 +97,22 @@ const secondarySpeakerDevice = useAppConfigValue('secondarySpeakerDevice')
 			</NcRadioGroupButton>
 		</NcRadioGroup>
 
-		<NcFormGroup :label="t('talk_desktop', 'Appearance')">
+		<NcFormGroup :label="t('talk_desktop', 'System integration')">
 			<NcFormBox>
 				<NcFormBoxSwitch v-model="monochromeTrayIcon" :label="t('talk_desktop', 'Use monochrome tray icon')" />
 				<NcFormBoxSwitch v-model="systemTitleBar" :label="t('talk_desktop', 'Use system title bar')" />
+			</NcFormBox>
+		</NcFormGroup>
+
+		<NcFormGroup :label="t('talk_desktop', 'Accessibility')">
+			<NcFormBox>
+				<NcFormBoxSwitch
+					v-model="highContrastToggle"
+					:label="t('talk_desktop', 'High contrast')" />
+				<NcFormBoxSwitch
+					v-model="dyslexicFont"
+					:label="t('talk_desktop', 'Dyslexia font')"
+					:description="t('talk_desktop', 'Use OpenDyslexic font, created to help with some symptoms of dyslexia')" />
 			</NcFormBox>
 		</NcFormGroup>
 

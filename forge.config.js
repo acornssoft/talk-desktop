@@ -6,13 +6,16 @@
 const { MakerDMG } = require('@electron-forge/maker-dmg')
 const { MakerFlatpak } = require('@electron-forge/maker-flatpak')
 const { MakerSquirrel } = require('@electron-forge/maker-squirrel')
-const { MakerWix } = require('@electron-forge/maker-wix')
 const { MakerZIP } = require('@electron-forge/maker-zip')
+const { FusesPlugin } = require('@electron-forge/plugin-fuses')
+const { FuseV1Options, FuseVersion } = require('@electron/fuses')
 const cheerio = require('cheerio')
 const mri = require('mri')
 const fs = require('node:fs')
 const path = require('node:path')
 const semver = require('semver')
+const { assertAcornsTalk } = require('./build/acornsTalk.js')
+const { MakerWix } = require('./build/MakerWix.js')
 const { resolveBuildConfig, resolveTalkPath } = require('./build/resolveBuildConfig.js')
 const packageJSON = require('./package.json')
 const { MIN_REQUIRED_BUILT_IN_TALK_VERSION } = require('./src/constants.js')
@@ -160,7 +163,7 @@ module.exports = {
 				throw new Error(`No Nextcloud Talk (spreed repository) has been found in TALK_PATH=${TALK_PATH}`)
 			}
 
-			if (talkPackageJson.name !== 'talk') {
+			if (talkPackageJson.name !== '@nextcloud/talk' && talkPackageJson.name !== 'talk') {
 				throw new Error(`No Nextcloud Talk (spreed repository) but "${talkPackageJson.name}" has been found in TALK_PATH=${TALK_PATH}`)
 			}
 
@@ -171,6 +174,9 @@ module.exports = {
 			if (!fs.existsSync(path.join(TALK_PATH, 'node_modules'))) {
 				throw new Error(`No Nextcloud Talk (spreed repository) dependencies are installed.\nTry to execute \`npm ci --prefix="${TALK_PATH}"\``)
 			}
+
+			// acorns: フォークの spreed を同梱しているか
+			assertAcornsTalk(TALK_PATH, talkPackageJson)
 		},
 
 		postStart() {
@@ -226,6 +232,7 @@ module.exports = {
 			appleIdPassword: process.env.APPLE_ID_PASSWORD,
 			teamId: process.env.APPLE_TEAM_ID,
 		},
+		windowsSign: hasWindowsSign && signWithParamsToWindowsSignOptions(process.env.WINDOWS_SIGN_PARAMS),
 	},
 
 	makers: [
@@ -237,7 +244,12 @@ module.exports = {
 		// 2. Add C:\Program Files (x86)\WiX Toolset v3.14\bin\ to PATH
 		BUILD_CONFIG.windowsMsi && new MakerWix({
 			appUserModelId: BUILD_CONFIG.winAppId,
-			description: BUILD_CONFIG.description,
+			// electron-wix-msi tries to get FileDescription from the packaged app without using packagerConfig.win32metadata.FileDescription
+			// It may fail to read it and falls back to options.description, which is not correct:
+			// FileDescription is .exe's FriendlyApplicationName and must be the human readable application name, not a short description
+			// Workaround: using application name here to make sure the FileDescription is the executable name
+			// Caveats: losing the description in start menu/desktop shortcuts title on hover
+			description: BUILD_CONFIG.applicationName,
 			exe: `${BUILD_CONFIG.applicationName}.exe`,
 			name: BUILD_CONFIG.applicationName,
 			icon: path.join(__dirname, 'img/icons/icon.ico'),
@@ -291,7 +303,7 @@ module.exports = {
 					$('<firewall:FirewallException></firewall:FirewallException>').attr({
 						Id: $executableFile.attr('Id') + '_firewall_exception',
 						Name: BUILD_CONFIG.applicationName,
-						Description: BUILD_CONFIG.description,
+						Description: `Allow network traffic for ${BUILD_CONFIG.applicationName}`,
 						Scope: 'any',
 						IgnoreFailure: 'yes',
 					}).appendTo($executableFile)
@@ -442,6 +454,21 @@ module.exports = {
 					// TODO: use flatpak builder without @electron-forge/maker-flatpak with a proper wrapper launcher script, exporting TMPDIR="${XDG_RUNTIME_DIR}/app/${FLATPAK_ID}"
 					'--filesystem=/var/tmp',
 					'--env=TMPDIR=/var/tmp',
+
+					// File transfer (Clipboard, Drag-n-Drop) works in Flatpak via portal (org.freedesktop.portal.FileTransfer) and requires no filesystem access.
+					//
+					// As for September 2026:
+					// - It covers GTK 4, GNOME, KDE (for example, Nautilus on Ubuntu GNOME, Dolphin on Fedora KDE)
+					// - It fails on Cinnamon, MATE, XFCE, and other desktop environments on GTK 3/Qt/Rust
+					//
+					// On unsupported environments full filesystem read access with "--filesystem=host:ro" is required,
+					// Which is not acceptable for a sandboxed distribution.
+					// A special case - files dragged from the desktop, which may use DE extension rather than the file manager,
+					// Examples:
+					// - Ubuntu 26 with DING (Desktop icons NG) v49 on GTK 3 (should be fine on v50 with GTK 4)
+					//
+					// An acceptable workaround - allow read-only access to the desktop folder to cover Ubuntu as a popular distribution
+					'--filesystem=xdg-desktop:ro',
 
 					// Status icon (System tray)
 					// Electron uses Chromium API: https://github.com/electron/electron/blob/v41.2.0/shell/browser/ui/tray_icon_linux.cc#L8
@@ -603,5 +630,14 @@ module.exports = {
 				},
 			},
 		},
+		new FusesPlugin({
+			version: FuseVersion.V1,
+			[FuseV1Options.RunAsNode]: false,
+			[FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+			[FuseV1Options.EnableNodeCliInspectArguments]: false,
+			[FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
+			[FuseV1Options.OnlyLoadAppFromAsar]: true,
+			[FuseV1Options.GrantFileProtocolExtraPrivileges]: false,
+		}),
 	],
 }

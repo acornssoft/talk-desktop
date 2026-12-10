@@ -8,6 +8,7 @@ import lte from 'semver/functions/lte.js'
 import rcompare from 'semver/functions/rcompare.js'
 import { version } from '../../package.json'
 import { BUILD_CONFIG } from '../shared/build.config.ts'
+import { getAppConfig, onAppConfigChange } from './AppConfig.ts'
 import { currentInstallerExt, isMac, platformTitle } from './system.utils.ts'
 
 export type ReleaseInfo = {
@@ -121,12 +122,15 @@ let cachedNewRelease: ReleaseInfo | null = null
  * @return true if there is a new version
  */
 export async function checkForUpdate({ forceRequest = false }: { forceRequest?: boolean } = {}): Promise<ReleaseInfo | null> {
+	if (getAppConfig('skipUpdateCheck')) {
+		return null
+	}
+
 	if (cachedNewRelease && !forceRequest) {
 		return cachedNewRelease
 	}
 
-	// Until we have the release channel in the settings, provide only the current
-	const latest = (await getLatestRelease())[__CHANNEL__ === 'stable' ? 'stable' : 'latest']
+	const latest = (await getLatestRelease())[getAppConfig('releaseChannel') === 'stable' ? 'stable' : 'latest']
 
 	// Something went wrong...
 	if (!latest) {
@@ -134,6 +138,7 @@ export async function checkForUpdate({ forceRequest = false }: { forceRequest?: 
 	}
 
 	if (lte(latest.version, version)) {
+		cachedNewRelease = null
 		return null
 	}
 
@@ -146,6 +151,8 @@ export async function checkForUpdate({ forceRequest = false }: { forceRequest?: 
 	return latest
 }
 
+onAppConfigChange('releaseChannel', () => checkForUpdate({ forceRequest: true }))
+
 let schedulerIntervalId: NodeJS.Timeout | undefined
 
 /**
@@ -156,6 +163,14 @@ let schedulerIntervalId: NodeJS.Timeout | undefined
 export function setupReleaseNotificationScheduler(intervalInMin: number = 60) {
 	if (schedulerIntervalId !== undefined) {
 		stopReleaseNotificationScheduler()
+	}
+
+	if (process.env.NODE_ENV !== 'production') {
+		return
+	}
+
+	if (getAppConfig('skipUpdateCheck')) {
+		return
 	}
 
 	checkForUpdate()

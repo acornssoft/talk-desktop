@@ -8,10 +8,11 @@ import { isRTL, register, setLanguage, setLocale } from '@nextcloud/l10n'
 import { appData } from '../app/AppData.js'
 import { refetchAppData } from '../app/appData.service.js'
 import { TITLE_BAR_HEIGHT } from '../constants.js'
-import { initAppConfig } from './appConfig.service.ts'
+import { getAppConfigValue, initAppConfig } from './appConfig.service.ts'
 import { BUILD_CONFIG } from './build.config.ts'
 import { initGlobals } from './globals/globals.js'
 import { setupInitialState } from './initialState.service.js'
+import { setTheming } from './theme.utils.ts'
 
 /**
  * @param {string} lang - language code, TS type: `${lang}_${countryCode}`|`${lang}`
@@ -75,7 +76,7 @@ async function applyL10n() {
 		// upstream の翻訳を登録し終えてから acorns の差分を重ねる。
 		// Promise.all だと動的 import の解決順が不定で、差分が先に登録されて
 		// upstream に上書きされ得るため、この 2 つは逐次にする。
-		await loadAndRegisterL10n('spreed', language, (lang) => import(`@talk/l10n/${lang}.json`))
+		await loadAndRegisterL10n('spreed', language, (lang) => import(`@nextcloud/talk/l10n/${lang}.json`))
 		await loadAndRegisterL10n('spreed', language, (lang) => import(`../../l10n-spreed/${lang}.json`))
 
 		await desktopL10n
@@ -266,6 +267,11 @@ export async function setupWebPage() {
 	appData.fromJSON(await window.TALK_DESKTOP.getAppData())
 	await initAppConfig()
 	await applyL10n()
+	setTheming({
+		colorScheme: getAppConfigValue('theme'),
+		highContrast: getAppConfigValue('highContrast'),
+		openDyslexic: getAppConfigValue('dyslexicFont'),
+	})
 	applyInitialState()
 	initGlobals()
 	applyUserData()

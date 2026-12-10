@@ -1,10 +1,10 @@
 {
-  "versionRef": "master",
-  "versionRefType": "branch",
+  "versionRef": "v35.0.0",
+  "versionRefType": "tag",
   "versionMajor": 35,
-  "version": "35.0.0.1",
-  "versionString": "35.0.0 dev",
-  "versionCommitHash": "5ae39da",
+  "version": "35.0.0.10",
+  "versionString": "35.0.0",
+  "versionCommitHash": "da02f41d",
   "themingConfigs": [
     {
       "name": "",

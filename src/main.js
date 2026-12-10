@@ -16,15 +16,13 @@ const { cli } = require('./app/cli.ts')
 const { openChromeWebRtcInternals } = require('./app/dev.utils.ts')
 const { triggerDownloadUrl } = require('./app/downloads.ts')
 const { setupReleaseNotificationScheduler, checkForUpdate } = require('./app/githubRelease.service.ts')
-const { initLaunchAtStartupListener } = require('./app/launchAtStartup.config.ts')
+const { setupLaunchAtStartup } = require('./app/launchAtStartup.config.ts')
 const { runMigrations } = require('./app/migration.service.ts')
 const { systemInfo, isMac, isWindows, isSameExecution, isSquirrel, relaunchApp } = require('./app/system.utils.ts')
 const { applyTheme } = require('./app/theme.config.ts')
 const { buildTitle, onReadyToShow } = require('./app/utils.ts')
 const { enableWebRequestInterceptor, disableWebRequestInterceptor } = require('./app/webRequestInterceptor.js')
-const { createAuthenticationWindow } = require('./authentication/authentication.window.js')
-const { openLoginWebView } = require('./authentication/login.window.js')
-const { startLoginFlowV2, cancelLoginFlowV2, reopenLoginFlowV2, getActiveSession } = require('./authentication/loginFlowV2.service.js')
+const { createAuthenticationWindow } = require('./authentication/authentication.window.ts')
 const { createCallboxWindow } = require('./callbox/callbox.window.ts')
 const { createHelpWindow } = require('./help/help.window.js')
 const { installVueDevtools } = require('./install-vue-devtools.js')
@@ -130,15 +128,9 @@ app.whenReady().then(async () => {
 	await cli(argv)
 
 	applyTheme()
-	initLaunchAtStartupListener()
+	setupLaunchAtStartup()
 	registerAppProtocolHandler()
-
-	/**
-	 * Schedule check for a new version available to download from GitHub
-	 */
-	if (process.env.NODE_ENV === 'production' && !BUILD_CONFIG.isBranded) {
-		setupReleaseNotificationScheduler(24 * 60)
-	}
+	setupReleaseNotificationScheduler(24 * 60)
 
 	// Open in the background if it is explicitly set, or the app was open at login on macOS
 	const openInBackground = argv.background || app.getLoginItemSettings().wasOpenedAtLogin
@@ -148,13 +140,6 @@ app.whenReady().then(async () => {
 	} catch (error) {
 		console.log('Unable to install Vue Devtools')
 		console.error(error)
-	}
-
-	if (process.env.NODE_ENV === 'development') {
-		console.log()
-		console.log('Nextcloud Talk is running via development server')
-		console.log('Hint: type "rs" to restart app without restarting the build')
-		console.log()
 	}
 
 	// TODO: add windows manager
@@ -290,25 +275,6 @@ app.whenReady().then(async () => {
 
 	ipcMain.handle('talk:focus', async () => focusMainWindow())
 
-	ipcMain.handle('authentication:openLoginWebView', async (event, serverUrl, user) => openLoginWebView(mainWindow, serverUrl, user))
-
-	ipcMain.handle('authentication:startLoginFlowV2', async (event, serverUrl) => {
-		const session = await startLoginFlowV2(serverUrl)
-		return { loginUrl: session.loginUrl }
-	})
-
-	ipcMain.handle('authentication:awaitLoginFlowV2', async () => {
-		const session = getActiveSession()
-		if (!session) {
-			return new Error('no_session')
-		}
-		return session.result
-	})
-
-	ipcMain.handle('authentication:cancelLoginFlowV2', async () => cancelLoginFlowV2())
-
-	ipcMain.handle('authentication:reopenLoginFlowV2', async () => reopenLoginFlowV2())
-
 	ipcMain.handle('authentication:login', async (event, newAppData) => {
 		appData.fromJSON(newAppData)
 		mainWindow.close()
@@ -321,6 +287,7 @@ app.whenReady().then(async () => {
 		if (createMainWindow === createTalkWindow) {
 			appData.reset()
 			await mainWindow.webContents.session.clearStorageData()
+			await mainWindow.webContents.session.clearCache()
 			app.setBadgeCount(0)
 			const authenticationWindow = createAuthenticationWindow()
 			createMainWindow = createAuthenticationWindow

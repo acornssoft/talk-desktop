@@ -6,6 +6,7 @@
 const { BrowserWindow } = require('electron')
 const { setupTray } = require('../app/app.tray.js')
 const { getAppConfig } = require('../app/AppConfig.ts')
+const { applyBackForwardNavigation } = require('../app/applyBackForwardNavigation.ts')
 const { applyContextMenu } = require('../app/applyContextMenu.js')
 const { applyDownloadHandler } = require('../app/downloads.ts')
 const { applyExternalLinkHandler } = require('../app/externalLinkHandlers.ts')
@@ -53,6 +54,8 @@ function createTalkWindow() {
 			width: 1400,
 			height: 900,
 		}),
+		name: 'talk-primary',
+		windowStatePersistence: true,
 		show: false,
 	})
 
@@ -69,12 +72,17 @@ function createTalkWindow() {
 			width: 800,
 			height: 600,
 		}),
+		// Window state is only saved for the primary window
+		// TODO: consider saving state per conversation
+		// Saving the same state for all the secondary windows at once is not possible in Electron
+		windowStatePersistence: false,
 	})
 
 	applyContextMenu(window)
 	applyDownloadHandler(window)
 	applyWheelZoom(window)
 	applyZoom(window)
+	applyBackForwardNavigation(window)
 
 	setupTray(window)
 

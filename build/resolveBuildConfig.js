@@ -4,7 +4,7 @@
  */
 
 const { existsSync, readFileSync } = require('node:fs')
-const { join, resolve } = require('node:path')
+const { dirname, join, resolve } = require('node:path')
 const { getAppInfo } = require('./appinfo.utils.js')
 const buildConfigDefaults = require('./build.config.json')
 const { UUIDv5 } = require('./UUIDv5.js')
@@ -55,7 +55,7 @@ function resolveBuildConfig() {
 		appleAppBundleId: `${appIdHost}.talk.mac`,
 		linuxAppId: `${appIdHost}.talk`,
 		winAppId: `${appIdHost}.talk`,
-		description: `Official desktop client for ${buildConfig.applicationName}`,
+		description: 'Chat, calls, and webinars',
 
 		// Custom config with defaults
 		...buildConfig,
@@ -76,7 +76,15 @@ function resolveBuildConfig() {
  * Resolve path to the build-in Talk
  */
 function resolveTalkPath() {
-	return process.env.TALK_PATH ? resolve(process.env.TALK_PATH) : resolve(__dirname, '../spreed')
+	const talkOverridesPath = resolve(__dirname, '../.overrides/spreed')
+
+	// Currently in npm this is always "./node_modules/@nextcloud/talk"
+	// But "require.resolve" allows to have the path independent from a specific package manager and its setup
+	const talkInstalledModulePath = dirname(require.resolve('@nextcloud/talk/package.json'))
+
+	return existsSync(talkOverridesPath)
+		? talkOverridesPath
+		: talkInstalledModulePath
 }
 
 /**

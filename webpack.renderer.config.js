@@ -9,9 +9,11 @@ const { EsbuildPlugin } = require('esbuild-loader')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const NodePolyfillPlugin = require('node-polyfill-webpack-plugin')
 const { spawnSync } = require('node:child_process')
+const { existsSync } = require('node:fs')
 const path = require('node:path')
 const { VueLoaderPlugin } = require('vue-loader')
 const webpack = require('webpack')
+const { createAcornsOptionalTalkAliases } = require('./build/acornsTalk.js')
 const { resolveBuildConfig, resolveNextcloudStylesPath, resolveTalkPath } = require('./build/resolveBuildConfig.js')
 
 const BUILD_CONFIG = resolveBuildConfig()
@@ -60,10 +62,13 @@ function createPatcherAliases(packageName) {
  * @return {string} - The described version
  */
 function getFullVersion(cwd = __dirname) {
+	// Built-in talk is an npm dependency, not a git repo
+	const isGitRepo = existsSync(path.join(cwd, '.git'))
+
 	// Currently specified version from the package.json, e.g. "21.0.0-dev.0"
 	const packageVersion = require(`${cwd}/package.json`).version
 
-	if (CHANNEL === 'stable') {
+	if (CHANNEL === 'stable' || !isGitRepo) {
 		return `v${packageVersion}`
 	}
 
@@ -116,7 +121,7 @@ const webpackRendererConfig = {
 			},
 			{
 				test: /\.(png|jpe?g|gif|webp|svg|woff2?|eot|ttf)$/,
-				type: 'asset/inline',
+				type: 'asset/resource',
 			},
 			// Talk specific rules
 			{
@@ -173,26 +178,30 @@ const webpackRendererConfig = {
 				},
 			},
 			{
-				test: /\.worker\.js$/,
-				use: {
-					loader: 'worker-loader',
-					options: {
-						// Some workers load .wasm resources by relative path, ignoring the bundler
-						// So workers and wasm must be in the same directory
-						filename: 'talk_desktop__dist/assets/[name].js?v=[contenthash]',
-					},
-				},
-			},
-			{
 				test: /\.ogg$/,
 				type: 'asset/resource',
+			},
+			{
+				// Talk requests assets from @mediapipe/tasks-vision and @sapphi-red/web-noise-suppressor by a path relative to Talk
+				// For example, new URL('../../node_modules/@sapphi-red/web-noise-suppressor/dist/rnnoise.wasm', import.meta.url)
+				// A normal module request is not available for Talk because these assets are not listed in those dependencies' package.json/exports field ...
+				// A workaround: fallback to local node_modules
+				include: TALK_PATH,
+				resolve: {
+					fallback: {
+						'../../node_modules': path.resolve(__dirname, 'node_modules'),
+						'../../../../../node_modules': path.resolve(__dirname, 'node_modules'),
+					},
+				},
 			},
 		],
 	},
 
 	resolve: {
 		alias: {
-			'@talk': TALK_PATH,
+			// acorns: 同梱する Talk(フォークの spreed)に無いファイルを空にする
+			...createAcornsOptionalTalkAliases(TALK_PATH),
+			'@nextcloud/talk': TALK_PATH,
 			'@global-styles': resolveNextcloudStylesPath(),
 			// To reuse modules between Talk Desktop and Talk, otherwise Talk has its own from its node_modules
 			'@nextcloud/axios': path.resolve(__dirname, 'node_modules', '@nextcloud/axios/dist/index.js'),

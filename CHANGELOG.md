@@ -5,6 +5,103 @@
 
 # Changelog
 
+## v2.3.5 - 2026-11-16
+
+### Features
+- Add back/forward navigation keyboard shortcuts with <kbd>Alt ←</kbd> / <kbd>Alt →</kbd> on Windows/Linux and <kbd>Cmd [</kbd> / <kbd>Cmd ]</kbd> on macOS [#2054](https://github.com/nextcloud/talk-desktop/pull/2054)
+
+### Fixes
+- Support Talk reference widget for conversation/messages links [#2050](https://github.com/nextcloud/talk-desktop/pull/2050)
+
+### Changes
+- Update built-in Talk v25.0.7 -> v25.0.8 [#2053](https://github.com/nextcloud/talk-desktop/pull/2053)
+
+## v2.3.4 - 2026-11-11
+
+### Features
+- Switch to log in via the web browser to support SSO and other authentication methods requiring a browser [#2033](https://github.com/nextcloud/talk-desktop/pull/2033)
+- Add `skipUpdateCheck` config, also supported via managed configuration (Windows Policies/macOS User Defaults) [#2025](https://github.com/nextcloud/talk-desktop/pull/2025)
+
+### Fixes
+- Launch at startup setting in the app may be out of sync with the OS settings [#2043](https://github.com/nextcloud/talk-desktop/pull/2043), [#2044](https://github.com/nextcloud/talk-desktop/pull/2044)
+- Windows: launch at startup setting is lost after an update [#2042](https://github.com/nextcloud/talk-desktop/pull/2042), [#2045](https://github.com/nextcloud/talk-desktop/pull/2045)
+- App crashes when a secondary window is opened a second time [#2040](https://github.com/nextcloud/talk-desktop/pull/2040)
+- Windows/MSI: `.dll` files and the launcher stub `.exe` are not signed [#2034](https://github.com/nextcloud/talk-desktop/pull/2034), [#2035](https://github.com/nextcloud/talk-desktop/pull/2035)
+- Windows: incorrect friendly application name [#2018](https://github.com/nextcloud/talk-desktop/pull/2018)
+- Windows: incorrect firewall rule description [#2017](https://github.com/nextcloud/talk-desktop/pull/2017)
+- HTTP cache is not cleared on log out [#2010](https://github.com/nextcloud/talk-desktop/pull/2010)
+
+### Changes
+- Update built-in Talk v25.0.6 -> v25.0.7 [#2038](https://github.com/nextcloud/talk-desktop/pull/2038)
+- Bump Electron 44.4.5 -> 44.10.2 [#2016](https://github.com/nextcloud/talk-desktop/pull/2016)
+- Fix local build on Windows arm64 [#2039](https://github.com/nextcloud/talk-desktop/pull/2039)
+- Disable unneeded Electron fuses in production: `NODE_OPTIONS`, Node.js inspect (debug) arguments, and RunAsNode [#2037](https://github.com/nextcloud/talk-desktop/pull/2037)
+- Add and enforce an integrity check for JS and asset files (ASAR) [#2036](https://github.com/nextcloud/talk-desktop/pull/2036)
+
+## v2.3.3 - 2026-10-15
+
+### Features
+- Add high contrast toggle and dyslexia font [#1930](https://github.com/nextcloud/talk-desktop/pull/1930)
+- Persist beta channel choice and allow changing the release channel [#1928](https://github.com/nextcloud/talk-desktop/pull/1928)
+- Preserve window position [#1921](https://github.com/nextcloud/talk-desktop/pull/1921)
+
+### Fixes
+- Quit button is not clickable on welcome screen [#1963](https://github.com/nextcloud/talk-desktop/pull/1963)
+- User menu uses incorrectly generated server logo instead of server favicon [#1932](https://github.com/nextcloud/talk-desktop/pull/1932)
+- Performance: decrease application size by avoiding bundling many unused images multiple times [#1923](https://github.com/nextcloud/talk-desktop/pull/1923)
+
+### Changes
+- Update built-in Talk v25.0.3 -> v25.0.6 [#1994](https://github.com/nextcloud/talk-desktop/pull/1994)
+- Migrate to `electron-forge` v8 [#1983](https://github.com/nextcloud/talk-desktop/pull/1983)
+- Update Nextcloud styles and add Nextcloud 36 styles [#1931](https://github.com/nextcloud/talk-desktop/pull/1931)
+- Update app description [#1947](https://github.com/nextcloud/talk-desktop/pull/1947)
+- Use Talk as an npm `github:nextcloud-releases/spreed` dependency instead of manually cloned repository [#1925](https://github.com/nextcloud/talk-desktop/pull/1925), [#1968](https://github.com/nextcloud/talk-desktop/pull/1968)
+
+## v2.3.2 - 2026-09-16
+
+### Fixes
+
+- Linux/Flatpak: error on drag-n-drop and clipboard file attachment (only on some distributions)  [#1903](https://github.com/nextcloud/talk-desktop/pull/1903)
+- Allow to paginate viewer media list [#1901](https://github.com/nextcloud/talk-desktop/pull/1901)
+- Fallback to an original image on a preview failure in the image viewer [#1900](https://github.com/nextcloud/talk-desktop/pull/1900)
+- Adjust title bar to the new Nextcloud design [#1888](https://github.com/nextcloud/talk-desktop/pull/1888), [#1897](https://github.com/nextcloud/talk-desktop/pull/1897)
+- Login fails with UTF-8 characters in a username from an external identity provider [#1884](https://github.com/nextcloud/talk-desktop/pull/1884)
+- No audio/video on e2ee call [#1852](https://github.com/nextcloud/talk-desktop/pull/1852)
+- Windows: crash on arm64 [#1809](https://github.com/nextcloud/talk-desktop/pull/1809)
+- Linux: tray icon is missing [#1864](https://github.com/nextcloud/talk-desktop/pull/1864)
+
+### Changes
+
+- Built-in Talk is updated to v25.0.0 in both beta and stable release channels [#1913](https://github.com/nextcloud/talk-desktop/pull/1913)
+- Electron is updated to 44.3.0 [#1902](https://github.com/nextcloud/talk-desktop/pull/1902)
+
+## v2.3.1-beta - 2026-09-10
+
+### Fixes
+
+- Linux/Flatpak: error on drag-n-drop and clipboard file attachment (only on some distributions)  [#1903](https://github.com/nextcloud/talk-desktop/pull/1903)
+- Allow to paginate viewer media list [#1901](https://github.com/nextcloud/talk-desktop/pull/1901)
+- Fallback to an original image on a preview failure in the image viewer [#1900](https://github.com/nextcloud/talk-desktop/pull/1900)
+- Adjust title bar to the new Nextcloud design [#1888](https://github.com/nextcloud/talk-desktop/pull/1888), [#1897](https://github.com/nextcloud/talk-desktop/pull/1897)
+- Login fails with UTF-8 characters in a username from an external identity provider [#1884](https://github.com/nextcloud/talk-desktop/pull/1884)
+- No audio/video on e2ee call [#1852](https://github.com/nextcloud/talk-desktop/pull/1852)
+- Windows: crash on arm64 [#1809](https://github.com/nextcloud/talk-desktop/pull/1809)
+
+### Changes
+
+- Built-in Talk in binaries is updated to v25.0.0-rc.3 in the beta release channel [#1904](https://github.com/nextcloud/talk-desktop/pull/1904)
+- Electron is updated to 44.3.0 [#1902](https://github.com/nextcloud/talk-desktop/pull/1902)
+
+## v2.3.0-beta - 2026-08-26
+
+### Fixes
+
+- Linux: tray icon is missing [#1864](https://github.com/nextcloud/talk-desktop/pull/1864)
+
+### Changes
+
+- Built-in Talk in binaries is updated to v25.0.0-rc.1 in the beta release channel [#1873](https://github.com/nextcloud/talk-desktop/pull/1873)
+
 ## v2.2.4 - 2026-08-14
 
 ### Changes
