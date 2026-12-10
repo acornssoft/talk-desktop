@@ -20,12 +20,13 @@ import IconEmoticonOutline from 'vue-material-design-icons/EmoticonOutline.vue'
 import IconLogout from 'vue-material-design-icons/Logout.vue'
 import IconPencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import IconPower from 'vue-material-design-icons/Power.vue'
+import AccountFavicon from '../../../../shared/components/AccountFavicon.vue'
 import UserStatusDialog from '../../UserStatus/UserStatusDialog.vue'
-import ThemeLogo from './ThemeLogo.vue'
 import UiMenu from './UiMenu.vue'
 import UiMenuItem from './UiMenuItem.vue'
 import UiMenuSeparator from './UiMenuSeparator.vue'
 import { appData } from '../../../../app/AppData.js'
+import { TITLE_BAR_HEIGHT } from '../../../../constants.js'
 import { useUserStatusStore } from '../../UserStatus/userStatus.store.ts'
 import { availableUserStatusStatusTypes, userStatusTranslations } from '../../UserStatus/userStatus.utils.ts'
 
@@ -55,6 +56,10 @@ const userProfileLink = generateUrl('/u/{userid}', { userid: user.id })
 const logout = window.TALK_DESKTOP.logout
 const quit = window.TALK_DESKTOP.quit
 
+const avatarSize = 32
+// Align popover with the title bar edge
+const popoverDistance = (TITLE_BAR_HEIGHT - avatarSize) / 2
+
 /**
  * Handle user status type change
  *
@@ -74,7 +79,8 @@ function handleUserStatusChange(status: UserStatusStatusType) {
 			:container="userMenuContainer"
 			:popperHideTriggers="(triggers: string[]) => [...triggers, 'click']"
 			:triggers="[]"
-			noAutoFocus>
+			noAutoFocus
+			:distance="popoverDistance">
 			<template #trigger="{ attrs }">
 				<div class="user-menu__trigger">
 					<!-- Floating-Vue doesn't support open on span[role=button] - opening manually -->
@@ -83,7 +89,7 @@ function handleUserStatusChange(status: UserStatusStatusType) {
 						:user="user.id"
 						:preloadedUserStatus="userStatus"
 						:displayName="user['display-name']"
-						:size="32"
+						:size="avatarSize"
 						disableMenu
 						disableTooltip
 						v-bind="attrs"
@@ -125,21 +131,29 @@ function handleUserStatusChange(status: UserStatusStatusType) {
 							tag="a"
 							:href="userProfileLink"
 							target="_blank">
-							<strong>{{ user['display-name'] }}</strong>
-							<div>
-								{{ t('talk_desktop', 'View profile') }}
-							</div>
+							<span class="user-menu__item-multiline">
+								<strong class="user-menu__display-name">
+									{{ user['display-name'] }}
+								</strong>
+								<em class="user-menu__item-subtext">
+									{{ t('talk_desktop', 'View profile') }}
+								</em>
+							</span>
 						</UiMenuItem>
 
 						<UiMenuSeparator />
 
 						<UiMenuItem tag="a" :href="serverUrl" target="_blank">
 							<template #icon>
-								<ThemeLogo :size="24" />
+								<AccountFavicon :size="20" />
 							</template>
-							<span class="user-menu__server">
-								<span>{{ theming.name }}</span>
-								<em>{{ serverUrlShort }}</em>
+							<span class="user-menu__item-multiline">
+								<span>
+									{{ theming.name }}
+								</span>
+								<em class="user-menu__item-subtext">
+									{{ serverUrlShort }}
+								</em>
 							</span>
 						</UiMenuItem>
 
@@ -196,7 +210,6 @@ function handleUserStatusChange(status: UserStatusStatusType) {
 </template>
 
 <style scoped>
-
 .user-menu :deep(.v-popper--theme-dropdown.v-popper__popper .v-popper__inner) {
 	border-radius: var(--border-radius-large);
 }
@@ -224,8 +237,16 @@ function handleUserStatusChange(status: UserStatusStatusType) {
 	max-width: 300px;
 }
 
-.user-menu__server {
+.user-menu__item-multiline {
 	display: flex;
 	flex-direction: column;
+}
+
+.user-menu__item-subtext {
+	font-weight: normal;
+}
+
+.user-menu__display-name {
+	font-weight: var(--font-weight-element, 700);
 }
 </style>

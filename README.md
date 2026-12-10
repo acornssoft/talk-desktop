@@ -10,7 +10,7 @@
 [![GitHub Release Beta](https://img.shields.io/github/v/release/nextcloud-releases/talk-desktop?include_prereleases&sort=semver&display_name=tag&style=flat)](https://github.com/nextcloud-releases/talk-desktop/releases/)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/nextcloud-releases/talk-desktop/total?style=flat)
 
-> Official Nextcloud Talk Desktop client
+> Use [Nextcloud Talk](https://github.com/nextcloud/spreed/) on your desktop without opening a web browser
 
 ![Nextcloud Talk](./Nextcloud-Talk-light.png#gh-light-mode-only)
 ![Nextcloud Talk](./Nextcloud-Talk-dark.png#gh-dark-mode-only)
@@ -48,26 +48,6 @@ Installation of flatpak on Linux: Ensure you have Flatpak installed on your syst
 - [Nextcloud Server](https://github.com/nextcloud/server) version 27 or higher.
 - [Nextcloud Talk](https://github.com/nextcloud/spreed) version 17 or higher.
 
-## 👥 Multi-account
-
-Full multi-account currently [is not currently supported](https://github.com/nextcloud/talk-desktop/issues/7).
-
-However, using portable `zip` distribution, you can have several Nextcloud Talk instances run simultaneously. Just rename the executable from default  `Nextcloud Talk` to a custom name. For example: 
-
-```
-/path/to/apps/
-├── home-apps/
-│   └── Nextcloud Talk/
-│       ├── ...
-│       ├── Nextcloud Talk (Home).exe
-│       └── ...
-└── work-apps/
-    └── Nextcloud Talk/
-        ├── ...
-        ├── Nextcloud Talk (Work).exe
-        └── ...
-```
-
 ## ⌨️ CLI usage
 
 ### Application flags
@@ -100,28 +80,29 @@ Examples:
 
 ## 🛠️ Development Setup
 
-1. Install dependencies
-	 ```bash
-	 npm ci 
-	 ```
-2. Nextcloud Talk Desktop requires [Nextcloud Talk source code](https://github.com/nextcloud/spreed).
-   - **No `nextcloud/spreed` is cloned?**\
-     Clone it and install dependencies:
-	   ```sh
-	   # Clone Talk to the repository root
-	   git clone https://github.com/nextcloud/spreed
-     
-	   # Install dependencies
-	   npm ci --prefix=spreed
-	   ```
-   - **You want to reuse existing `nextcloud/spreed`, for instance, in a server setup?**\
-     Set `TALK_PATH` ENV variable or edit `.env` file:
-     ```sh
-     cp .env.example .env
-     # Edit .env and set TALK_PATH
-     TALK_PATH=/path/to/nextcloud/server/apps-extra/spreed/
-     ```
-3. Check `.env.example` for any additional configuration if needed.
+Install dependencies:
+```bash
+npm ci 
+```
+
+### Advanced setup
+
+By default, Talk Desktop bundles a specific Talk frontend installed as an npm dependency.
+To develop with a different version, an unreleased branch or local version, clone it to `.overrides/spreed/`:
+
+```sh
+# Clone to .overrides/spreed
+git clone https://github.com/nextcloud/spreed .overrides/spreed
+# And install dependencies in spreed override as well
+npm --prefix=.overrides/spreed ci
+```
+
+To use local Talk from a different path, for example, a local Nextcloud server setup, set a symlink:
+
+```sh
+# 🐧Linux / 🍎 macOS
+ln -s /path/to/nextcloud/server/apps-extra/spreed/ .overrides/spreed
+```
 
 ## 🧑‍💻 Development
 

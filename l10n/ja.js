@@ -1,10 +1,14 @@
 OC.L10N.register(
     "talk_desktop",
     {
+    "Canceled" : "キャンセル済み",
     "Authentication" : "認証",
     "Server address" : "サーバーアドレス",
     "Log in" : "ログイン",
     "Logging in …" : "ログイン中...",
+    "Open in browser" : "ブラウザーで開く",
+    "Copy link" : "リンクをコピー",
+    "Cancel" : "キャンセル",
     "Incoming call" : "着信",
     "Close" : "閉じる",
     "Dismiss" : "閉じる",
@@ -13,7 +17,6 @@ OC.L10N.register(
     "Advanced" : "高度な",
     "Proceed" : "続行する",
     "View certificate" : "証明書を表示",
-    "Cancel" : "キャンセル",
     "Certificate details" : "証明書の詳細",
     "Issued by" : "発行元",
     "Issued to" : "発行先",
@@ -27,12 +30,16 @@ OC.L10N.register(
     "Ok" : "OK",
     "No" : "いいえ",
     "Yes" : "はい",
+    "Stable" : "安定版",
+    "Beta" : "ベータ",
     "Always" : "常に",
     "Never" : "なし",
+    "Update channel" : "アップデートチャネル",
     "Theme" : "テーマ",
     "Light" : "明るい",
     "Dark" : "暗い",
-    "Appearance" : "表示",
+    "Accessibility" : "アクセシビリティ",
+    "Dyslexia font" : "Dyslexia フォント",
     "Restart" : "再起動",
     "Loading …" : "読み込み中…",
     "Reload" : "再読み込み",
@@ -65,6 +72,6 @@ OC.L10N.register(
     "Offline" : "オフライン",
     "Unknown status" : "不明なステータス",
     "You missed a call from {user}" : "{user}からの着信に応答できませんでした。",
-    "You missed a group call in {call}" : "{user}からのグループ着信に応答できませんでした。"
+    "You missed a group call in {call}" : "{call}からのグループ着信に応答できませんでした。"
 },
 "nplurals=1; plural=0;");

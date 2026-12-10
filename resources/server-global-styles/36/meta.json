@@ -1,0 +1,16 @@
+{
+  "versionRef": "master",
+  "versionRefType": "branch",
+  "versionMajor": 36,
+  "version": "36.0.0.0",
+  "versionString": "36.0.0 dev",
+  "versionCommitHash": "70aa8657",
+  "themingConfigs": [
+    {
+      "name": "",
+      "primaryColor": "",
+      "backgroundColor": "",
+      "prefix": ""
+    }
+  ]
+}

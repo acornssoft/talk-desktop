@@ -49,6 +49,23 @@ const TALK_DESKTOP = {
 	 */
 	getSystemL10n: () => ipcRenderer.invoke('app:getSystemL10n'),
 	/**
+	 * Get whether (prefers-contrast: more) should match
+	 *
+	 * @return {boolean} - whether (prefers-contrast: more) should match
+	 */
+	getPrefersContrastMore: () => ipcRenderer.sendSync('app:prefersContrastMore:get'),
+	/**
+	 * Subscribe on (prefers-contrast: more) change
+	 *
+	 * @param {(value: boolean) => void} callback - Callback to be called when (prefers-contrast: more) changes
+	 * @return {() => void} - Unsubscribe
+	 */
+	onPrefersContrastMoreChange: (callback) => {
+		const handler = (event, value) => callback(value)
+		ipcRenderer.on('app:prefersContrastMore:change', handler)
+		return () => ipcRenderer.removeListener('app:prefersContrastMore:change', handler)
+	},
+	/**
 	 * Enable web request intercepting
 	 *
 	 * @type {typeof import('./app/webRequestInterceptor').enableWebRequestInterceptor}
@@ -109,6 +126,18 @@ const TALK_DESKTOP = {
 	 */
 	onAppConfigChange: (callback) => ipcRenderer.on('app:config:change', callback),
 	/**
+	 * Get launch at startup config
+	 *
+	 * @return {Promise<boolean>} Launch at startup setting
+	 */
+	getLaunchAtStartup: () => ipcRenderer.invoke('app:launchAtStartup:get'),
+	/**
+	 * Set launch at startup config
+	 *
+	 * @param {boolean} enabled - Whether launch at startup should be enabled
+	 */
+	setLaunchAtStartup: (enabled) => ipcRenderer.send('app:launchAtStartup:set', enabled),
+	/**
 	 * Grant a permission requiring a user gesture
 	 *
 	 * @param {string} id - Button ID to click on
@@ -148,38 +177,41 @@ const TALK_DESKTOP = {
 	 */
 	getAppData: () => ipcRenderer.invoke('appData:get'),
 	/**
-	 * Open a web-view modal window with Nextcloud Server login page
+	 * Initiate the login flow v2 process
 	 *
 	 * @param {string} server - Server URL
-	 * @param {string} [user] - Preset User ID
-	 * @return {Promise<import('./accounts/login.service.js').Credentials|Error>}
+	 * @return {Promise<string>} Login page URL
 	 */
-	openLoginWebView: (server, user) => ipcRenderer.invoke('authentication:openLoginWebView', server, user),
+	loginFlowV2Init: (server) => ipcRenderer.invoke('authentication:loginFlowV2:init', server),
 	/**
-	 * Start Login Flow v2 and open the login page in the default browser
+	 * Login via initialized login flow v2: wait for the flow to complete and get the result
 	 *
-	 * @param {string} serverUrl - Server URL
-	 * @return {Promise<{ loginUrl: string }>}
+	 * @return {Promise<import('./authentication/loginFlow.utils.ts').Credentials | Error>}
 	 */
-	startLoginFlowV2: (serverUrl) => ipcRenderer.invoke('authentication:startLoginFlowV2', serverUrl),
+	loginFlowV2Login: () => ipcRenderer.invoke('authentication:loginFlowV2:login'),
 	/**
-	 * Await the result of an active Login Flow v2 polling session
-	 *
-	 * @return {Promise<import('./authentication/login.service.js').Credentials|Error>}
+	 * Open Login Flow v2 landing page in the default web browser
 	 */
-	awaitLoginFlowV2: () => ipcRenderer.invoke('authentication:awaitLoginFlowV2'),
+	loginFlowV2Open: () => ipcRenderer.send('authentication:loginFlowV2:open'),
 	/**
-	 * Cancel the active Login Flow v2 session
-	 *
-	 * @return {Promise<void>}
+	 * Immediately check the login flow v2 status
 	 */
-	cancelLoginFlowV2: () => ipcRenderer.invoke('authentication:cancelLoginFlowV2'),
+	loginFlowV2Refresh: () => ipcRenderer.send('authentication:loginFlowV2:refresh'),
 	/**
-	 * Re-open the Login Flow v2 URL in the default browser
-	 *
-	 * @return {Promise<void>}
+	 * Abort the login flow v2 process
 	 */
-	reopenLoginFlowV2: () => ipcRenderer.invoke('authentication:reopenLoginFlowV2'),
+	loginFlowV2Abort: () => ipcRenderer.send('authentication:loginFlowV2:abort'),
+	/**
+	 * Listen for login flow v2 polling state change
+	 *
+	 * @param {(isPolling: boolean) => void} callback - Login flow v2 polling state change callback
+	 * @return {() => void} unsubscribe
+	 */
+	loginFlowV2OnPollingChange: (callback) => {
+		const handler = (event, isPolling) => callback(isPolling)
+		ipcRenderer.on('authentication:loginFlowV2:polling:change', handler)
+		return () => ipcRenderer.removeListener('authentication:loginFlowV2:polling:change', handler)
+	},
 	/**
 	 * Open main window after logging in
 	 *
